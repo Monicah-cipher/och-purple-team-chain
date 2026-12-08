@@ -1,0 +1,19 @@
+=== 1. AUTHORISATION & SCOPE ===
+Operator: ace | Host: Twin | Scope: Isolated local lab ~/purple_lab and 127.0.0.1 only
+=== 2. EMULATION TELEMETRY LOG ===
+[2026-12-08T15:04:46Z] STEP1_FOOTHOLD_EXEC user=ace host=Twin cmd=phish_payload_sim
+[2026-12-08T15:04:46Z] STEP2_CRED_ACCESS target=/home/ace/purple_lab/sim_target/creds_sample.env action=read_check
+[2026-12-08T15:04:46Z] STEP3_LATERAL_PROBE target=127.0.0.1 ports=22,8080 action=tcp_connect_check
+port 22 closed/filtered on 127.0.0.1
+port 8080 closed/filtered on 127.0.0.1
+=== 3. DEFENSIVE & DETECTION POSTURE SNAPSHOT ===
+inactive
+inactive
+active
+inactive
+tcp   LISTEN 0      128                              0.0.0.0:22         0.0.0.0:*
+tcp   LISTEN 0      4096                             0.0.0.0:8080       0.0.0.0:*
+tcp   LISTEN 0      128                                 [::]:22            [::]:*
+tcp   LISTEN 0      4096                                [::]:8080          [::]:*
+=== 4. SHA-256 OF SIM LOG ===
+0ed31c6e5fc36724012a609670c3f3c1b3a394534ee3d475ba5439e820f102f1  /home/ace/purple_lab/purple_sim.log

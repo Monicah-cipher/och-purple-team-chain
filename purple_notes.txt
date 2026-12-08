@@ -1,0 +1,22 @@
+PURPLE TEAM EMULATION & DETECTION VALIDATION REPORT
+Host: Twin | Operator: ace | Timestamp: 2026-12-08T15:04:46Z
+
+1. AUTHORISATION & LAB SCOPE
+- Operator ace executed a benign, authorised 3-step attack chain simulation strictly inside ~/purple_lab and against local loopback 127.0.0.1 on host Twin.
+- No external hosts, production systems, or unauthorised networks were targeted.
+
+2. PER-STEP EMULATION, DETECTIONS & GAPS
+- Step 1 — Foothold Execution (STEP1_FOOTHOLD_EXEC, cmd=phish_payload_sim):
+  - Detection / Telemetry: Recorded in ~/purple_lab/purple_sim.log; systemd-journald is active on the host.
+  - Gap: auditd and rsyslog are inactive, so there is no fine-grained execve process-lineage or parent/child command-line audit trail sent to a centralised SIEM or dedicated audit log.
+- Step 2 — Credential Access (STEP2_CRED_ACCESS, target=/home/ace/purple_lab/sim_target/creds_sample.env):
+  - Detection / Telemetry: Recorded in the simulation log; dummy non-production token (sim_token=TEST_ONLY_NON_PROD_TOKEN) was used.
+  - Gap: No file-integrity or sensitive-secret read alerting (such as auditd watch rules or Wazuh FIM/audit rules) fired on access to environment/credential files.
+- Step 3 — Internal Lateral / Port Probe (STEP3_LATERAL_PROBE, target=127.0.0.1, ports=22,8080):
+  - Detection / Telemetry: Recorded in the simulation log; ss -tuln confirmed TCP/22 and TCP/8080 listening on 0.0.0.0 and [::], while the test loop reported port 22 and port 8080 closed/filtered on 127.0.0.1.
+  - Gap: ufw is inactive (no host firewall policy enforced) and no network/connection anomaly alert detected internal TCP probing.
+
+3. REMEDIATION & DETECTION IMPROVEMENTS
+- Enable auditd with execve and sensitive-file watch rules plus rsyslog forwarding to capture foothold execution and credential/secret access.
+- Configure and enable ufw (default-deny inbound, explicit allow rules) and review wildcard listeners on TCP/22 and TCP/8080.
+- Add SIEM/host detections for suspicious shell execution from temporary/user paths, access to *.env/credential stores, and internal port/service probing.
